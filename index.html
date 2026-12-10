@@ -62,9 +62,29 @@
         .form-group input { width: 100%; background: #111218; border: 1px solid #2a2b36; color: #fff; padding: 12px; border-radius: 12px; font-size: 14px; outline: none; }
         .form-group input:focus { border-color: #8b5cf6; }
         .submit-btn { width: 100%; background: #10b981; color: #fff; border: none; padding: 15px; border-radius: 14px; font-weight: 800; font-size: 14px; cursor: pointer; margin-top: 10px; }
+
+        /* Заглушка для подписки */
+        #lock-screen {
+            display: none;
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 16, 21, 0.95);
+            z-index: 100;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 30px; text-align: center;
+        }
+        .lock-icon { font-size: 60px; margin-bottom: 20px; }
+        .lock-text { font-size: 18px; font-weight: 700; margin-bottom: 30px; }
+        .lock-btn { background: #3b82f6; color: #fff; text-decoration: none; padding: 15px 30px; border-radius: 16px; font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 10px; }
     </style>
 </head>
 <body>
+
+    <!-- Экран блокировки (подписка) -->
+    <div id="lock-screen">
+        <div class="lock-icon">🔒</div>
+        <div class="lock-text">Чтобы пользоваться каталогом, подпишитесь на спонсоров</div>
+        <a href="https://t.me/vcetke_bot?start=subscribe" class="lock-btn">Подписаться</a>
+    </div>
 
     <div id="main-screen" class="screen active">
         <div class="header">
@@ -87,7 +107,7 @@
         </div>
 
         <div class="grid">
-            <!-- ЭТА КНОПКА БУДЕТ УДАЛЕНА В ФИНАЛЕ -->
+            <!-- ЭТА КНОПКА БУДЕТ ТОЛЬКО У ТЕБЯ -->
             <button class="menu-btn" id="btn-add-adv" onclick="showScreen('add-screen')" style="display: none;">
                 <div class="icon-wrapper" style="color: #ec4899;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
@@ -101,7 +121,7 @@
                 </div>
                 <span>Сравнить</span>
             </button>
-            <button class="menu-btn" onclick="tg.showAlert('Баннерная реклама (в разработке)')">
+            <button class="menu-btn" onclick="showScreen('banner-screen')">
                 <div class="icon-wrapper" style="color: #3b82f6;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
                 </div>
@@ -115,7 +135,7 @@
             </button>
         </div>
         
-        <!-- ЭТА АДМИНКА БУДЕТ УДАЛЕНА В ФИНАЛЕ -->
+        <!-- АДМИНКА ТОЛЬКО У ТЕБЯ -->
         <div id="admin-area">
             <button class="admin-btn" onclick="tg.showAlert('Открываю админку...')">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
@@ -138,10 +158,17 @@
         </div>
     </div>
 
+    <!-- Экран баннерной рекламы (тут будут добавляться рекламодатели) -->
+    <div id="banner-screen" class="screen">
+        <button class="back-btn" onclick="showScreen('main-screen')">← Назад</button>
+        <h2 style="margin-bottom: 20px; font-size: 20px;">Баннерная реклама</h2>
+        <div id="banner-list"></div>
+    </div>
+
     <!-- Экран добавления (тестовый) -->
     <div id="add-screen" class="screen">
         <button class="back-btn" onclick="showScreen('main-screen')">← Назад</button>
-        <h2 style="margin-bottom: 20px; font-size: 20px;">Новый рекламодатель (ТЕСТ)</h2>
+        <h2 style="margin-bottom: 20px; font-size: 20px;">Новый рекламодатель</h2>
         <div class="form-container">
             <div class="form-group"><label>Название проекта</label><input type="text" id="inp-name" placeholder="Например: Канал 'Крипта'"></div>
             <div class="form-group"><label>CPM (Мин-Макс)</label><input type="text" id="inp-cpm" placeholder="100 - 500"></div>
@@ -169,19 +196,29 @@
         tg.setHeaderColor('#0f1015');
         tg.setBackgroundColor('#0f1015');
 
-        // --- ПРОВЕРКА НА АДМИНА ---
-        // СЕЙЧАС ВКЛЮЧЕНО ДЛЯ ТЕСТА. В ФИНАЛЕ БУДЕТ ПРОВЕРКА ID.
-        const isAdmin = true; 
+        // --- ПРОВЕРКА НА АДМИНА (ТОЛЬКО ТВОЙ ID) ---
+        const ADMIN_ID = 6627751898;
+        let isAdmin = false;
         
-        if (isAdmin) {
-            document.getElementById('btn-add-adv').style.display = 'flex';
-            document.getElementById('admin-area').style.display = 'block';
-        }
-
         if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            const userId = tg.initDataUnsafe.user.id;
             document.getElementById('user-name').innerText = tg.initDataUnsafe.user.first_name;
+            if (userId === ADMIN_ID) {
+                isAdmin = true;
+                document.getElementById('btn-add-adv').style.display = 'flex';
+                document.getElementById('admin-area').style.display = 'block';
+            }
         } else {
             document.getElementById('user-name').innerText = "Нарезчик";
+        }
+
+        // --- ЗАГЛУШКА ПОДПИСКИ ---
+        // Пока отключим блокировку для тестов, но код готов.
+        // В реальности тут будет запрос к боту.
+        const isSubscribed = true; // Поставь false, чтобы проверить экран блокировки
+        
+        if (!isSubscribed) {
+            document.getElementById('lock-screen').style.display = 'flex';
         }
 
         let offers = [
@@ -212,6 +249,18 @@
                         <span>Оплата: ${adv.cpm} ₽ | ${adv.interact}</span>
                     </div>
                 </label>
+            `).join('');
+        }
+
+        function renderBanners() {
+            const container = document.getElementById('banner-list');
+            container.innerHTML = offers.map(adv => `
+                <div class="adv-card" style="display: block;">
+                    <b style="color: #fff; font-size: 16px; display: block; margin-bottom: 8px;">${adv.name}</b>
+                    <span style="color: #94a3b8; font-size: 12px;">Тип: ${adv.type}</span><br>
+                    <span style="color: #94a3b8; font-size: 12px;">Оплата: ${adv.cpm} ₽</span><br>
+                    <span style="color: #94a3b8; font-size: 12px;">Тематики: ${adv.topics}</span>
+                </div>
             `).join('');
         }
 
@@ -275,6 +324,7 @@
 
             tg.showAlert("Рекламодатель добавлен (локально)");
             renderList();
+            renderBanners(); // Обновляем список в Баннерной рекламе
             showScreen('main-screen');
             
             document.getElementById('inp-name').value = '';
@@ -285,6 +335,7 @@
         }
 
         renderList();
+        renderBanners();
     </script>
 </body>
-</html>
+    </html>
