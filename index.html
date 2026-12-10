@@ -218,10 +218,14 @@
         }
 
         // --- ЗАГЛУШКА ПОДПИСКИ ---
-        // Пока true для теста. В реальности будет проверка через бота.
-        const isSubscribed = true; 
-        if (!isSubscribed) {
+        // Пока isSubscribed = false, чтобы показать блокировку обычным юзерам.
+        // Если ты админ (isAdmin = true), блокировка не покажется.
+        const isSubscribed = false; 
+        
+        if (!isAdmin && !isSubscribed) {
             document.getElementById('lock-screen').style.display = 'flex';
+        } else {
+            document.getElementById('lock-screen').style.display = 'none';
         }
 
         let offers = [
@@ -341,4 +345,4 @@
         renderBanners();
     </script>
 </body>
-    </html>
+</html>
