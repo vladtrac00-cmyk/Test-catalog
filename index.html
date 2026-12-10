@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>vCETKE - Платформа для нарезчиков</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: #0f1015; color: #fff; padding: 20px; min-height: 100vh; display: flex; flex-direction: column; position: relative; padding-bottom: 100px; }
+        
+        .header { text-align: center; margin-bottom: 25px; margin-top: 10px; }
+        .header-logo { width: 80px; height: 80px; background: linear-gradient(135deg, #8b5cf6, #3b82f6); border-radius: 24px; margin: 0 auto 15px auto; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(139, 92, 246, 0.4); }
+        .header h1 { font-size: 24px; font-weight: 800; margin-bottom: 5px; }
+        .header p { font-size: 14px; color: #94a3b8; font-weight: 600; }
+
+        .profile-card { background: linear-gradient(135deg, #1c1d24, #2a2b36); border: 1px solid #3b82f6; border-radius: 20px; padding: 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 15px; }
+        .profile-avatar { width: 50px; height: 50px; background: #3b82f6; border-radius: 15px; display: flex; align-items: center; justify-content: center; }
+        .profile-info h3 { font-size: 16px; margin-bottom: 4px; }
+        .profile-info p { font-size: 12px; color: #94a3b8; }
+        .profile-status { margin-left: auto; color: #10b981; font-size: 20px; }
+        
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+        .menu-btn { background: #1c1d24; border: 1px solid #2a2b36; border-radius: 24px; padding: 20px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; color: #f8fafc; cursor: pointer; transition: 0.2s; aspect-ratio: 1/1; position: relative; }
+        .menu-btn:active { transform: scale(0.96); background: #23242e; }
+        .menu-btn span { font-size: 14px; margin-top: 15px; text-align: center; z-index: 1; line-height: 1.2; }
+        
+        .icon-wrapper { width: 60px; height: 60px; border-radius: 20px; display: flex; align-items: center; justify-content: center; margin-bottom: 5px; z-index: 1; background: #111218; border: 1px solid #2a2b36; }
+        .icon-wrapper svg { width: 30px; height: 30px; }
+
+        #admin-area { display: none; margin-top: 20px; text-align: center; }
+        .admin-btn { background: #1c1d24; border: 1px solid #8b5cf6; color: #8b5cf6; padding: 14px 28px; border-radius: 16px; font-size: 14px; font-weight: 800; cursor: pointer; box-shadow: 0 0 20px rgba(139, 92, 246, 0.2); width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        
+        .bottom-panel { position: fixed; bottom: 0; left: 0; right: 0; padding: 15px 20px; background: linear-gradient(to top, #0f1015 70%, transparent); display: flex; align-items: center; justify-content: space-between; gap: 15px; z-index: 10; }
+        .support-btn { flex-grow: 1; background: #1c1d24; border: 1px solid #2a2b36; color: #fff; padding: 16px; border-radius: 20px; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; }
+        .support-btn:active { background: #23242e; }
+        .channel-btn { width: 55px; height: 55px; background: #3b82f6; border: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 5px 20px rgba(59, 130, 246, 0.4); flex-shrink: 0; }
+
+        .screen { display: none; }
+        .screen.active { display: flex; flex-direction: column; flex-grow: 1; }
+        .back-btn { background: #1c1d24; border: 1px solid #2a2b36; color: #94a3b8; font-size: 14px; font-weight: 600; margin-bottom: 20px; cursor: pointer; padding: 12px 20px; border-radius: 16px; display: flex; align-items: center; align-self: flex-start; }
+        
+        .adv-card { background: #1c1d24; border: 1px solid #2a2b36; border-radius: 20px; padding: 18px; margin-bottom: 12px; display: flex; align-items: center; transition: 0.2s; }
+        .adv-card:has(input:checked) { border-color: #8b5cf6; box-shadow: 0 0 15px rgba(139, 92, 246, 0.15); }
+        .adv-card input { transform: scale(1.6); accent-color: #8b5cf6; margin-right: 18px; }
+        .adv-info { flex-grow: 1; font-size: 14px; }
+        .adv-info b { color: #fff; font-size: 16px; display: block; margin-bottom: 4px;}
+        .adv-info span { color: #94a3b8; font-size: 12px; font-weight: 600;}
+
+        .compare-btn { width: 100%; background: #8b5cf6; color: #fff; border: none; padding: 18px; border-radius: 20px; font-size: 16px; font-weight: 800; margin-top: 10px; cursor: pointer; box-shadow: 0 10px 25px rgba(139, 92, 246, 0.4); }
+        
+        #compare-result { display: none; margin-top: 25px; background: #1c1d24; border-radius: 24px; overflow: hidden; border: 1px solid #2a2b36; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 16px 14px; border-bottom: 1px solid #2a2b36; text-align: left; vertical-align: top;}
+        th { background: #111218; color: #8b5cf6; font-weight: 800; border-bottom: 2px solid #2a2b36; font-size: 14px;}
+        td:first-child { font-weight: 800; color: #94a3b8; background: #111218; width: 35%; border-right: 1px solid #2a2b36; font-size: 12px; text-transform: uppercase;}
+
+        .form-container { background: #1c1d24; border-radius: 20px; padding: 20px; border: 1px solid #2a2b36; margin-top: 10px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-size: 13px; color: #94a3b8; font-weight: 600; }
+        .form-group input { width: 100%; background: #111218; border: 1px solid #2a2b36; color: #fff; padding: 12px; border-radius: 12px; font-size: 14px; outline: none; }
+        .form-group input:focus { border-color: #8b5cf6; }
+        .submit-btn { width: 100%; background: #10b981; color: #fff; border: none; padding: 15px; border-radius: 14px; font-weight: 800; font-size: 14px; cursor: pointer; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="main-screen" class="screen active">
+        <div class="header">
+            <div class="header-logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><line x1="20" y1="4" x2="8.12" y2="15.88"></line><line x1="14.47" y1="14.48" x2="20" y2="20"></line><line x1="8.12" y1="8.12" x2="12" y2="12"></line></svg>
+            </div>
+            <h1>vCETKE</h1>
+            <p>Платформа для нарезчиков</p>
+        </div>
+
+        <div class="profile-card">
+            <div class="profile-avatar">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="white"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            </div>
+            <div class="profile-info">
+                <h3 id="user-name">Загрузка...</h3>
+                <p>Статус: Активен</p>
+            </div>
+            <div class="profile-status">🟢</div>
+        </div>
+
+        <div class="grid">
+            <!-- ЭТА КНОПКА БУДЕТ УДАЛЕНА В ФИНАЛЕ -->
+            <button class="menu-btn" id="btn-add-adv" onclick="showScreen('add-screen')" style="display: none;">
+                <div class="icon-wrapper" style="color: #ec4899;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                </div>
+                <span>Добавить<br>рекламодателя</span>
+            </button>
+            
+            <button class="menu-btn" onclick="showScreen('compare-screen')">
+                <div class="icon-wrapper" style="color: #8b5cf6;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"></path><path d="M5 7l-3 6h6l-3-6z"></path><path d="M19 7l-3 6h6l-3-6z"></path><path d="M5 7a3 3 0 0 1 6 0"></path><path d="M13 7a3 3 0 0 1 6 0"></path></svg>
+                </div>
+                <span>Сравнить</span>
+            </button>
+            <button class="menu-btn" onclick="tg.showAlert('Баннерная реклама (в разработке)')">
+                <div class="icon-wrapper" style="color: #3b82f6;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                </div>
+                <span>Баннерная<br>реклама</span>
+            </button>
+            <button class="menu-btn" onclick="tg.showAlert('Раздел в разработке')">
+                <div class="icon-wrapper" style="color: #f59e0b;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>
+                </div>
+                <span>Авторам</span>
+            </button>
+        </div>
+        
+        <!-- ЭТА АДМИНКА БУДЕТ УДАЛЕНА В ФИНАЛЕ -->
+        <div id="admin-area">
+            <button class="admin-btn" onclick="tg.showAlert('Открываю админку...')">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                Админ-панель
+            </button>
+        </div>
+    </div>
+
+    <!-- Экран сравнения -->
+    <div id="compare-screen" class="screen">
+        <button class="back-btn" onclick="showScreen('main-screen')">← Назад</button>
+        <h2 style="margin-bottom: 20px; font-size: 20px;">Выбери 2 предложения</h2>
+        <div id="adv-list"></div>
+        <button class="compare-btn" onclick="doCompare()">СРАВНИТЬ</button>
+        <div id="compare-result">
+            <table>
+                <thead><tr><th></th><th id="th-1">Вариант 1</th><th id="th-2">Вариант 2</th></tr></thead>
+                <tbody id="compare-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Экран добавления (тестовый) -->
+    <div id="add-screen" class="screen">
+        <button class="back-btn" onclick="showScreen('main-screen')">← Назад</button>
+        <h2 style="margin-bottom: 20px; font-size: 20px;">Новый рекламодатель (ТЕСТ)</h2>
+        <div class="form-container">
+            <div class="form-group"><label>Название проекта</label><input type="text" id="inp-name" placeholder="Например: Канал 'Крипта'"></div>
+            <div class="form-group"><label>CPM (Мин-Макс)</label><input type="text" id="inp-cpm" placeholder="100 - 500"></div>
+            <div class="form-group"><label>Оплата за интерактив</label><input type="text" id="inp-interact" placeholder="За подписку"></div>
+            <div class="form-group"><label>Тематики</label><input type="text" id="inp-topics" placeholder="Крипта, Игры"></div>
+            <div class="form-group"><label>Порог просмотров</label><input type="text" id="inp-views" placeholder="От 5000"></div>
+            <button class="submit-btn" onclick="addAdvertiser()">Сохранить</button>
+        </div>
+    </div>
+
+    <div class="bottom-panel" id="bottom-panel">
+        <button class="support-btn" onclick="tg.openTelegramLink('https://t.me/kartsovo')">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
+            Техподдержка
+        </button>
+        <button class="channel-btn" onclick="tg.openTelegramLink('https://t.me/vcetke')">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="white"><path d="M21.5 4.5l-2.1 10.1c-.2.8-.7 1-1.3.6l-3.5-2.6-1.7 1.7c-.2.2-.4.4-.8.4l.3-3.5 6.4-5.8c.3-.2-.1-.4-.4-.2l-7.9 5-3.4-1.1c-.7-.2-.7-.7.2-1l13.1-5c.6-.2 1.2.2 1.1 1.4z"/></svg>
+        </button>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+        tg.setHeaderColor('#0f1015');
+        tg.setBackgroundColor('#0f1015');
+
+        // --- ПРОВЕРКА НА АДМИНА ---
+        // СЕЙЧАС ВКЛЮЧЕНО ДЛЯ ТЕСТА. В ФИНАЛЕ БУДЕТ ПРОВЕРКА ID.
+        const isAdmin = true; 
+        
+        if (isAdmin) {
+            document.getElementById('btn-add-adv').style.display = 'flex';
+            document.getElementById('admin-area').style.display = 'block';
+        }
+
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            document.getElementById('user-name').innerText = tg.initDataUnsafe.user.first_name;
+        } else {
+            document.getElementById('user-name').innerText = "Нарезчик";
+        }
+
+        let offers = [
+            { id: 1, name: "Нарезка под Reels", type: "Нарезка", cpm: "150 - 300", interact: "За 1000 просмотров", topics: "Юмор, Игры", views: "От 10 000" },
+            { id: 2, name: "Монтаж Shorts", type: "Монтаж", cpm: "200 - 500", interact: "За ролик", topics: "Образование", views: "От 5 000" },
+            { id: 3, name: "Стрим-хайлайты", type: "Нарезка", cpm: "100 - 400", interact: "За 1000 просмотров", topics: "Стримы, Игры", views: "От 50 000" }
+        ];
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.getElementById('compare-result').style.display = 'none';
+            
+            if(id === 'main-screen') {
+                document.getElementById('bottom-panel').style.display = 'flex';
+            } else {
+                document.getElementById('bottom-panel').style.display = 'none';
+            }
+        }
+
+        function renderList() {
+            const container = document.getElementById('adv-list');
+            container.innerHTML = offers.map(adv => `
+                <label class="adv-card">
+                    <input type="checkbox" value="${adv.id}" onchange="limitCheck(this)">
+                    <div class="adv-info">
+                        <b>${adv.name}</b>
+                        <span>Оплата: ${adv.cpm} ₽ | ${adv.interact}</span>
+                    </div>
+                </label>
+            `).join('');
+        }
+
+        function limitCheck(checkbox) {
+            const checked = document.querySelectorAll('#adv-list input:checked');
+            if (checked.length > 2) {
+                checkbox.checked = false;
+                tg.showAlert("Можно выбрать только 2 варианта");
+            } else {
+                tg.HapticFeedback.selectionChanged();
+            }
+        }
+
+        function doCompare() {
+            const checked = Array.from(document.querySelectorAll('#adv-list input:checked')).map(cb => parseInt(cb.value));
+            if (checked.length !== 2) {
+                tg.showAlert("Выбери ровно 2 варианта");
+                return;
+            }
+
+            const adv1 = offers.find(a => a.id === checked[0]);
+            const adv2 = offers.find(a => a.id === checked[1]);
+
+            document.getElementById('th-1').innerText = adv1.name;
+            document.getElementById('th-2').innerText = adv2.name;
+
+            document.getElementById('compare-tbody').innerHTML = `
+                <tr><td>Тип</td><td>${adv1.type}</td><td>${adv2.type}</td></tr>
+                <tr><td>Оплата (CPM)</td><td>${adv1.cpm} ₽</td><td>${adv2.cpm} ₽</td></tr>
+                <tr><td>Формат</td><td>${adv1.interact}</td><td>${adv2.interact}</td></tr>
+                <tr><td>Тематики</td><td>${adv1.topics}</td><td>${adv2.topics}</td></tr>
+                <tr><td>Требования</td><td>${adv1.views}</td><td>${adv2.views}</td></tr>
+            `;
+
+            document.getElementById('compare-result').style.display = 'block';
+            tg.HapticFeedback.impactOccurred('medium');
+            document.getElementById('compare-result').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function addAdvertiser() {
+            const name = document.getElementById('inp-name').value;
+            const cpm = document.getElementById('inp-cpm').value;
+            const interact = document.getElementById('inp-interact').value;
+            const topics = document.getElementById('inp-topics').value;
+            const views = document.getElementById('inp-views').value;
+
+            if(!name || !cpm) {
+                tg.showAlert("Заполни хотя бы название и CPM");
+                return;
+            }
+
+            offers.push({
+                id: offers.length + 1,
+                name: name,
+                type: "Новый",
+                cpm: cpm,
+                interact: interact || "Не указано",
+                topics: topics || "Не указано",
+                views: views || "Не указано"
+            });
+
+            tg.showAlert("Рекламодатель добавлен (локально)");
+            renderList();
+            showScreen('main-screen');
+            
+            document.getElementById('inp-name').value = '';
+            document.getElementById('inp-cpm').value = '';
+            document.getElementById('inp-interact').value = '';
+            document.getElementById('inp-topics').value = '';
+            document.getElementById('inp-views').value = '';
+        }
+
+        renderList();
+    </script>
+</body>
+</html>
