@@ -156,8 +156,8 @@
                 </div>
             </div>
             <div class="form-row-2">
-                <div class="form-group"><label>CPM от</label><input type="number" id="inp-cpm-min"></div>
-                <div class="form-group"><label>CPM до</label><input type="number" id="inp-cpm-max"></div>
+                <div class="form-group"><label>CPM от</label><input type="number" step="0.1" id="inp-cpm-min"></div>
+                <div class="form-group"><label>CPM до</label><input type="number" step="0.1" id="inp-cpm-max"></div>
             </div>
             <div class="form-group"><label>Порог просмотров</label><input type="text" id="inp-views"></div>
             <button class="submit-btn" onclick="addAdvertiser()">Сохранить</button>
@@ -268,17 +268,21 @@
             if(document.getElementById('inp-plat-shorts').checked) platforms.push('Shorts');
             if(document.getElementById('inp-plat-reels').checked) platforms.push('Reels');
 
+            // Заменяем parseInt на parseFloat, чтобы поддерживать 0.1
+            const cpmMin = parseFloat(document.getElementById('inp-cpm-min').value) || 0;
+            const cpmMax = parseFloat(document.getElementById('inp-cpm-max').value) || 0;
+
             const data = {
                 name: document.getElementById('inp-name').value,
                 link: document.getElementById('inp-link').value,
                 type: types.join(', '),
-                cpm_min: parseInt(document.getElementById('inp-cpm-min').value) || 0,
-                cpm_max: parseInt(document.getElementById('inp-cpm-max').value) || 0,
+                cpm_min: cpmMin,
+                cpm_max: cpmMax,
                 platforms: platforms.join(', '),
                 views: document.getElementById('inp-views').value
             };
             
-            // УБРАНА ПРОВЕРКА! Можно сохранять даже с пустыми полями.
+            // Проверки убраны, чтобы можно было сохранять хоть с пустыми полями
             
             await fetch(`${API_URL}/add_adv`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
             tg.showAlert("Добавлено!");
