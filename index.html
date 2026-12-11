@@ -55,19 +55,9 @@
         .bottom-panel { position: fixed; bottom: 0; left: 0; right: 0; padding: 15px 20px; background: linear-gradient(to top, #0f1015 70%, transparent); display: flex; gap: 15px; }
         .support-btn { flex-grow: 1; background: #1c1d24; border: 1px solid #2a2b36; color: #fff; padding: 16px; border-radius: 20px; font-size: 15px; font-weight: 800; cursor: pointer; }
         .channel-btn { width: 55px; height: 55px; background: #3b82f6; border: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
-        .lock-screen { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #0f1015; z-index: 100; flex-direction: column; align-items: center; justify-content: center; padding: 30px; text-align: center; }
-        .lock-icon { font-size: 60px; margin-bottom: 20px; }
-        .lock-text { font-size: 18px; font-weight: 700; margin-bottom: 30px; }
-        .lock-btn { background: #3b82f6; color: #fff; text-decoration: none; padding: 15px 30px; border-radius: 16px; font-weight: 800; font-size: 16px; }
     </style>
 </head>
 <body>
-    <div id="lock-screen" class="lock-screen">
-        <div class="lock-icon">🔒</div>
-        <div class="lock-text">Чтобы пользоваться каталогом, подпишитесь на спонсоров</div>
-        <a href="https://t.me/vcetke_bot?start=subscribe" class="lock-btn">Подписаться</a>
-    </div>
-
     <div id="main-screen" class="screen active">
         <div class="header">
             <div class="header-logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><line x1="20" y1="4" x2="8.12" y2="15.88"></line><line x1="14.47" y1="14.48" x2="20" y2="20"></line><line x1="8.12" y1="8.12" x2="12" y2="12"></line></svg></div>
@@ -91,10 +81,6 @@
             <button class="menu-btn" onclick="showScreen('compare-screen')">
                 <div class="icon-wrapper" style="color: #8b5cf6;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18"></path><path d="M5 7l-3 6h6l-3-6z"></path><path d="M19 7l-3 6h6l-3-6z"></path><path d="M5 7a3 3 0 0 1 6 0"></path><path d="M13 7a3 3 0 0 1 6 0"></path></svg></div>
                 <span>Сравнить</span>
-            </button>
-            <button class="menu-btn" onclick="tg.showAlert('В разработке')">
-                <div class="icon-wrapper" style="color: #f59e0b;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg></div>
-                <span>Авторам</span>
             </button>
         </div>
         <div id="admin-area" style="display: none; margin-top: 20px;">
@@ -195,23 +181,6 @@
             document.getElementById('user-name').innerText = "Нарезчик";
         }
 
-        async function checkSubscription() {
-            if (isAdmin) return; 
-            if (!tg.initDataUnsafe || !tg.initDataUnsafe.user) return;
-            try {
-                const res = await fetch(`${API_URL}/check_sub`, {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({user_id: tg.initDataUnsafe.user.id})
-                });
-                const data = await res.json();
-                if (data.status === 'no_sub') {
-                    document.getElementById('lock-screen').style.display = 'flex';
-                }
-            } catch (e) { console.error(e); }
-        }
-        checkSubscription();
-
         function showScreen(id) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.getElementById(id).classList.add('active');
@@ -268,25 +237,32 @@
             if(document.getElementById('inp-plat-shorts').checked) platforms.push('Shorts');
             if(document.getElementById('inp-plat-reels').checked) platforms.push('Reels');
 
-            // Заменяем parseInt на parseFloat, чтобы поддерживать 0.1
-            const cpmMin = parseFloat(document.getElementById('inp-cpm-min').value) || 0;
-            const cpmMax = parseFloat(document.getElementById('inp-cpm-max').value) || 0;
-
             const data = {
                 name: document.getElementById('inp-name').value,
                 link: document.getElementById('inp-link').value,
                 type: types.join(', '),
-                cpm_min: cpmMin,
-                cpm_max: cpmMax,
+                cpm_min: document.getElementById('inp-cpm-min').value,
+                cpm_max: document.getElementById('inp-cpm-max').value,
                 platforms: platforms.join(', '),
                 views: document.getElementById('inp-views').value
             };
             
-            // Проверки убраны, чтобы можно было сохранять хоть с пустыми полями
-            
-            await fetch(`${API_URL}/add_adv`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
-            tg.showAlert("Добавлено!");
-            showScreen('main-screen');
+            try {
+                const res = await fetch(`${API_URL}/add_adv`, { 
+                    method: 'POST', 
+                    headers: {'Content-Type': 'application/json'}, 
+                    body: JSON.stringify(data) 
+                });
+                if (res.ok) {
+                    tg.showAlert("Добавлено!");
+                    showScreen('main-screen');
+                } else {
+                    const err = await res.json();
+                    tg.showAlert("Ошибка: " + err.message);
+                }
+            } catch (e) {
+                tg.showAlert("Ошибка сети: " + e.message);
+            }
         }
 
         async function loadAdminList() {
