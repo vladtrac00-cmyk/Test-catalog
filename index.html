@@ -55,7 +55,6 @@
         .bottom-panel { position: fixed; bottom: 0; left: 0; right: 0; padding: 15px 20px; background: linear-gradient(to top, #0f1015 70%, transparent); display: flex; gap: 15px; }
         .support-btn { flex-grow: 1; background: #1c1d24; border: 1px solid #2a2b36; color: #fff; padding: 16px; border-radius: 20px; font-size: 15px; font-weight: 800; cursor: pointer; }
         .channel-btn { width: 55px; height: 55px; background: #3b82f6; border: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
-        
         .lock-screen { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #0f1015; z-index: 100; flex-direction: column; align-items: center; justify-content: center; padding: 30px; text-align: center; }
         .lock-icon { font-size: 60px; margin-bottom: 20px; }
         .lock-text { font-size: 18px; font-weight: 700; margin-bottom: 30px; }
@@ -196,11 +195,9 @@
             document.getElementById('user-name').innerText = "Нарезчик";
         }
 
-        // --- ПРОВЕРКА ПОДПИСКИ ПРИ ЗАГРУЗКЕ ---
         async function checkSubscription() {
-            if (isAdmin) return; // Админа всегда пускаем
+            if (isAdmin) return; 
             if (!tg.initDataUnsafe || !tg.initDataUnsafe.user) return;
-            
             try {
                 const res = await fetch(`${API_URL}/check_sub`, {
                     method: 'POST',
@@ -211,9 +208,7 @@
                 if (data.status === 'no_sub') {
                     document.getElementById('lock-screen').style.display = 'flex';
                 }
-            } catch (e) {
-                console.error("Ошибка проверки подписки:", e);
-            }
+            } catch (e) { console.error(e); }
         }
         checkSubscription();
 
@@ -277,13 +272,13 @@
                 name: document.getElementById('inp-name').value,
                 link: document.getElementById('inp-link').value,
                 type: types.join(', '),
-                cpm_min: parseInt(document.getElementById('inp-cpm-min').value),
-                cpm_max: parseInt(document.getElementById('inp-cpm-max').value),
+                cpm_min: parseInt(document.getElementById('inp-cpm-min').value) || 0,
+                cpm_max: parseInt(document.getElementById('inp-cpm-max').value) || 0,
                 platforms: platforms.join(', '),
                 views: document.getElementById('inp-views').value
             };
             
-            if(!data.name || !data.type || !data.platforms || !data.cpm_min) return tg.showAlert("Заполни поля: Название, Тип, Платформа, CPM от");
+            // УБРАНА ПРОВЕРКА! Можно сохранять даже с пустыми полями.
             
             await fetch(`${API_URL}/add_adv`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
             tg.showAlert("Добавлено!");
