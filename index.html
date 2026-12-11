@@ -227,41 +227,43 @@
         }
 
         async function addAdvertiser() {
-            let types = [];
-            if(document.getElementById('inp-type-vpn').checked) types.push('VPN');
-            if(document.getElementById('inp-type-upg').checked) types.push('Upgrader');
-            if(document.getElementById('inp-type-other').checked) types.push('Другое');
-            
-            let platforms = [];
-            if(document.getElementById('inp-plat-tiktok').checked) platforms.push('TikTok');
-            if(document.getElementById('inp-plat-shorts').checked) platforms.push('Shorts');
-            if(document.getElementById('inp-plat-reels').checked) platforms.push('Reels');
-
-            const data = {
-                name: document.getElementById('inp-name').value,
-                link: document.getElementById('inp-link').value,
-                type: types.join(', '),
-                cpm_min: document.getElementById('inp-cpm-min').value,
-                cpm_max: document.getElementById('inp-cpm-max').value,
-                platforms: platforms.join(', '),
-                views: document.getElementById('inp-views').value
-            };
-            
             try {
+                let types = [];
+                if(document.getElementById('inp-type-vpn').checked) types.push('VPN');
+                if(document.getElementById('inp-type-upg').checked) types.push('Upgrader');
+                if(document.getElementById('inp-type-other').checked) types.push('Другое');
+                
+                let platforms = [];
+                if(document.getElementById('inp-plat-tiktok').checked) platforms.push('TikTok');
+                if(document.getElementById('inp-plat-shorts').checked) platforms.push('Shorts');
+                if(document.getElementById('inp-plat-reels').checked) platforms.push('Reels');
+
+                const data = {
+                    name: document.getElementById('inp-name').value,
+                    link: document.getElementById('inp-link').value,
+                    type: types.join(', '),
+                    cpm_min: document.getElementById('inp-cpm-min').value,
+                    cpm_max: document.getElementById('inp-cpm-max').value,
+                    platforms: platforms.join(', '),
+                    views: document.getElementById('inp-views').value
+                };
+                
                 const res = await fetch(`${API_URL}/add_adv`, { 
                     method: 'POST', 
                     headers: {'Content-Type': 'application/json'}, 
                     body: JSON.stringify(data) 
                 });
-                if (res.ok) {
-                    tg.showAlert("Добавлено!");
-                    showScreen('main-screen');
-                } else {
-                    const err = await res.json();
-                    tg.showAlert("Ошибка: " + err.message);
+                
+                if (!res.ok) {
+                    const err = await res.text();
+                    throw new Error(err);
                 }
+                
+                tg.showAlert("✅ Добавлено!");
+                showScreen('main-screen');
             } catch (e) {
-                tg.showAlert("Ошибка сети: " + e.message);
+                tg.showAlert("❌ Ошибка: " + e.message);
+                console.error(e);
             }
         }
 
